@@ -1,3 +1,5 @@
+import type { VirtualTryOnConfig } from '../tryon/types'
+
 export type Product = {
   id: string
   brand: string
@@ -15,7 +17,18 @@ export type Product = {
   isNew?: boolean
   onSale?: boolean
   match?: number
+  /**
+   * Virtual Try-On metadata. Omit `enabled` (or set true) for a compatible
+   * frame. Optical frames without `modelUrl` use a procedural stand-in from
+   * `shape` and colour; sunglasses can point at a shared GLB.
+   *
+   * Tune `fit` (scale / position / rotation in degrees) from the try-on
+   * page with `?calibrate=1` in a DEV build, then paste the copied JSON here.
+   */
+  virtualTryOn?: VirtualTryOnConfig
 }
+
+const SUNGLASSES_GLB = '/models/sunglasses-khronos.glb'
 
 export const products: Product[] = [
   {
@@ -89,6 +102,9 @@ export const products: Product[] = [
     reviews: 64,
     onSale: true,
     match: 85,
+    virtualTryOn: {
+      modelUrl: SUNGLASSES_GLB,
+    },
   },
   {
     id: 'ok-9208',
@@ -112,6 +128,10 @@ export const products: Product[] = [
     reviews: 201,
     isNew: true,
     match: 79,
+    virtualTryOn: {
+      modelUrl: SUNGLASSES_GLB,
+      fit: { scale: 1.06 },
+    },
   },
   {
     id: 'ps-3101',
@@ -131,6 +151,9 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 93,
     match: 91,
+    virtualTryOn: {
+      modelUrl: SUNGLASSES_GLB,
+    },
   },
   {
     id: 'di-4002',
@@ -150,6 +173,9 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 47,
     match: 82,
+    virtualTryOn: {
+      enabled: false,
+    },
   },
   {
     id: 'rb-2140',
@@ -172,6 +198,9 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 512,
     match: 90,
+    virtualTryOn: {
+      modelUrl: SUNGLASSES_GLB,
+    },
   },
   {
     id: 'rb-5154',
@@ -279,6 +308,11 @@ export const orders = [
   },
 ]
 
+export function findProduct(id: string | undefined): Product | undefined {
+  if (!id) return undefined
+  return products.find((p) => p.id === id)
+}
+
 export function getProduct(id: string) {
-  return products.find((p) => p.id === id) ?? products[0]
+  return findProduct(id) ?? products[0]
 }

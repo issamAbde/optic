@@ -22,5 +22,12 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /*
+   * src/tryon/engine holds the three.js / MediaPipe rendering layer. It is
+   * staged but not yet wired into the app, and its `three` and
+   * `@mediapipe/tasks-vision` dependencies are deliberately not installed yet.
+   * Remove this exclusion in the same change that adds them.
+   */
+  "exclude": ["src/tryon/engine"]
 }

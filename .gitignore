@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# MediaPipe WASM runtime — regenerate with `npm run assets:mediapipe`
+public/mediapipe
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

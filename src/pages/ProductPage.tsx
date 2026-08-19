@@ -1,22 +1,65 @@
 import { Star } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ProductCard } from '../components/product/ProductCard'
 import { Button } from '../components/ui/Button'
-import { getProduct, products } from '../data/products'
+import { findProduct, products } from '../data/products'
+import { isTryOnCompatible } from '../tryon/calibration'
 
 export function ProductPage() {
   const { id } = useParams()
-  const product = getProduct(id ?? '')
-  const gallery = product.images ?? [product.image]
+  const product = findProduct(id)
+  const [params, setParams] = useSearchParams()
   const [activeImg, setActiveImg] = useState(0)
-  const [color, setColor] = useState(product.colors[0]?.name)
-  const [size, setSize] = useState(product.sizes[1]?.label ?? product.sizes[0]?.label)
   const [tab, setTab] = useState<'description' | 'livraison' | 'garantie'>(
     'description',
   )
 
+  useEffect(() => {
+    setActiveImg(0)
+    setTab('description')
+  }, [product?.id])
+
+  if (!product) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+        <h1 className="text-2xl font-extrabold tracking-tight">
+          Monture introuvable
+        </h1>
+        <p className="mt-2 text-sm text-visiony-gray">
+          Cette référence n’existe plus au catalogue.
+        </p>
+        <Link
+          to="/shop"
+          className="mt-6 inline-block text-sm font-semibold underline"
+        >
+          Retour à la boutique
+        </Link>
+      </div>
+    )
+  }
+
+  const gallery = product.images ?? [product.image]
+  const color =
+    product.colors.find((c) => c.name === params.get('color'))?.name ??
+    product.colors[0]?.name
+  const size =
+    product.sizes.find((s) => s.label === params.get('size'))?.label ??
+    product.sizes[1]?.label ??
+    product.sizes[0]?.label
+  const tryOnCompatible = isTryOnCompatible(product)
   const related = products.filter((p) => p.id !== product.id).slice(0, 4)
+
+  function setSelection(key: 'color' | 'size', value: string) {
+    const next = new URLSearchParams(params)
+    next.set(key, value)
+    setParams(next, { replace: true })
+  }
+
+  const tryOnSearch = new URLSearchParams()
+  if (color) tryOnSearch.set('color', color)
+  if (size) tryOnSearch.set('size', size)
+  const tryOnQuery = tryOnSearch.toString()
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -84,10 +127,12 @@ export function ProductPage() {
                   key={c.name}
                   type="button"
                   title={c.name}
-                  onClick={() => setColor(c.name)}
+                  onClick={() => setSelection('color', c.name)}
                   className={[
                     'h-9 w-9 rounded-full border-2',
-                    color === c.name ? 'border-black' : 'border-transparent ring-1 ring-visiony-border',
+                    color === c.name
+                      ? 'border-black'
+                      : 'border-transparent ring-1 ring-visiony-border',
                   ].join(' ')}
                   style={{ backgroundColor: c.hex }}
                 />
@@ -102,7 +147,7 @@ export function ProductPage() {
                 <button
                   key={s.label}
                   type="button"
-                  onClick={() => setSize(s.label)}
+                  onClick={() => setSelection('size', s.label)}
                   className={[
                     'min-w-16 rounded-md border px-4 py-2 text-sm font-semibold',
                     size === s.label
@@ -120,11 +165,25 @@ export function ProductPage() {
           </div>
 
           <div className="mt-8 space-y-3">
-            <Link to="/try-on">
-              <Button fullWidth size="lg">
-                Essayer virtuellement
-              </Button>
-            </Link>
+            {tryOnCompatible ? (
+              <Link
+                to={{
+                  pathname: `/try-on/${product.id}`,
+                  search: tryOnQuery ? `?${tryOnQuery}` : '',
+                }}
+                state={{
+                  from: `/product/${product.id}${tryOnQuery ? `?${tryOnQuery}` : ''}`,
+                }}
+              >
+                <Button fullWidth size="lg">
+                  Essayer virtuellement
+                </Button>
+              </Link>
+            ) : (
+              <p className="rounded-md border border-visiony-border bg-visiony-surface px-4 py-3 text-sm text-visiony-gray">
+                L’essayage virtuel n’est pas encore disponible pour cette monture.
+              </p>
+            )}
             <Link to="/cart">
               <Button fullWidth size="lg" variant="outline" className="mt-3">
                 Ajouter au panier

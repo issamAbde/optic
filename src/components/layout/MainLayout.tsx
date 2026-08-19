@@ -4,8 +4,11 @@ import { Navbar } from './Navbar'
 
 export function MainLayout() {
   const { pathname } = useLocation()
+
+  // Try-on runs full-bleed without the shop chrome. The results page is the
+  // exception: it is a normal catalog page that happens to live under /try-on.
   const immersive =
-    pathname === '/try-on' || pathname === '/try-on/compare'
+    pathname.startsWith('/try-on') && pathname !== '/try-on/results'
 
   return (
     <div className="flex min-h-svh flex-col">
